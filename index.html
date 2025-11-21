@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timezone & Browser Info</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons for visual flair -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Custom font import */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Animated Gradient Background */
+        .animated-bg {
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Glassmorphism Card */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        .dark .glass-panel {
+            background: rgba(17, 24, 39, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Card hover effect */
+        .info-card {
+            transition: all 0.3s ease;
+        }
+        .info-card:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.9);
+        }
+    </style>
+</head>
+<body class="animated-bg min-h-screen flex items-center justify-center p-4 text-gray-800">
+
+    <!-- Main Container -->
+    <div class="glass-panel w-full max-w-3xl rounded-3xl p-8 md:p-12 relative overflow-hidden">
+        
+        <!-- Top Decorative Element -->
+        <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500"></div>
+
+        <!-- Header Section -->
+        <header class="text-center mb-10">
+            <h1 class="text-xs font-bold tracking-widest uppercase text-gray-500 mb-2">Your Digital Context</h1>
+            <div class="flex items-center justify-center gap-3 mb-2">
+                <i data-lucide="globe-2" class="w-6 h-6 text-indigo-600"></i>
+                <span id="timezone-display" class="text-3xl md:text-4xl font-bold text-gray-900">Detecting...</span>
+            </div>
+            <p id="offset-display" class="text-sm text-gray-600 mono">UTC +/-</p>
+        </header>
+
+        <!-- Live Clock Section -->
+        <div class="text-center mb-12">
+            <div id="clock" class="text-6xl md:text-8xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-indigo-600 to-purple-600 font-mono tracking-tighter leading-none">
+                --:--:--
+            </div>
+            <div id="date-display" class="mt-2 text-lg md:text-xl text-gray-600 font-medium">
+                Loading date...
+            </div>
+        </div>
+
+        <!-- Info Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            
+            <!-- Card: Location/Locale -->
+            <div class="bg-white/50 rounded-xl p-5 info-card flex items-start gap-4">
+                <div class="p-3 bg-blue-100 rounded-lg text-blue-600">
+                    <i data-lucide="map-pin" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-500 font-semibold uppercase tracking-wide">Locale</p>
+                    <p id="locale-info" class="text-lg font-bold text-gray-800 mt-1">--</p>
+                    <p class="text-xs text-gray-500 mt-1">Language preference</p>
+                </div>
+            </div>
+
+            <!-- Card: Screen Dimensions -->
+            <div class="bg-white/50 rounded-xl p-5 info-card flex items-start gap-4">
+                <div class="p-3 bg-purple-100 rounded-lg text-purple-600">
+                    <i data-lucide="monitor" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-500 font-semibold uppercase tracking-wide">Viewport</p>
+                    <p id="screen-info" class="text-lg font-bold text-gray-800 mt-1">--</p>
+                    <p class="text-xs text-gray-500 mt-1">Width x Height</p>
+                </div>
+            </div>
+
+            <!-- Card: Browser Engine -->
+            <div class="bg-white/50 rounded-xl p-5 info-card flex items-start gap-4">
+                <div class="p-3 bg-orange-100 rounded-lg text-orange-600">
+                    <i data-lucide="cpu" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-500 font-semibold uppercase tracking-wide">System</p>
+                    <p id="os-info" class="text-lg font-bold text-gray-800 mt-1">--</p>
+                    <p id="platform-info" class="text-xs text-gray-500 mt-1 text-ellipsis overflow-hidden whitespace-nowrap max-w-[150px]">--</p>
+                </div>
+            </div>
+
+            <!-- Card: Connection Status -->
+            <div class="bg-white/50 rounded-xl p-5 info-card flex items-start gap-4">
+                <div class="p-3 bg-green-100 rounded-lg text-green-600">
+                    <i data-lucide="wifi" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-500 font-semibold uppercase tracking-wide">Network</p>
+                    <p id="network-status" class="text-lg font-bold text-gray-800 mt-1">Online</p>
+                    <p id="network-type" class="text-xs text-gray-500 mt-1">Status check</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-8 text-center">
+            <button onclick="copyInfo()" class="group inline-flex items-center gap-2 px-5 py-2 rounded-full bg-gray-900 text-white text-sm font-medium hover:bg-gray-800 transition-all active:scale-95">
+                <i data-lucide="copy" class="w-4 h-4"></i>
+                <span>Copy JSON Data</span>
+            </button>
+            <p id="copy-feedback" class="h-4 text-xs text-green-600 font-medium mt-2 opacity-0 transition-opacity">Copied to clipboard!</p>
+        </div>
+    </div>
+
+    <script>
+        // Initialize Icons
+        lucide.createIcons();
+
+        function updateTime() {
+            const now = new Date();
+            
+            // Clock
+            const timeString = now.toLocaleTimeString('en-US', { 
+                hour12: false, 
+                hour: '2-digit', 
+                minute: '2-digit', 
+                second: '2-digit' 
+            });
+            document.getElementById('clock').textContent = timeString;
+
+            // Date
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('date-display').textContent = now.toLocaleDateString(undefined, dateOptions);
+        }
+
+        function getBrowserInfo() {
+            // Timezone
+            const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            document.getElementById('timezone-display').textContent = tz;
+
+            // Offset
+            const now = new Date();
+            const offsetMinutes = now.getTimezoneOffset();
+            const offsetHours = Math.abs(Math.floor(offsetMinutes / 60));
+            const offsetMinsRemainder = Math.abs(offsetMinutes % 60);
+            const sign = offsetMinutes > 0 ? "-" : "+"; // JS getTimezoneOffset is inverted
+            const offsetString = `UTC ${sign}${String(offsetHours).padStart(2, '0')}:${String(offsetMinsRemainder).padStart(2, '0')}`;
+            document.getElementById('offset-display').textContent = offsetString;
+
+            // Locale
+            const locale = navigator.language || navigator.userLanguage;
+            document.getElementById('locale-info').textContent = locale;
+
+            // Screen
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            document.getElementById('screen-info').textContent = `${width} x ${height}`;
+
+            // OS / Platform (Simple detection)
+            let os = "Unknown OS";
+            const userAgent = navigator.userAgent;
+            if (userAgent.indexOf("Win") != -1) os = "Windows";
+            if (userAgent.indexOf("Mac") != -1) os = "MacOS";
+            if (userAgent.indexOf("Linux") != -1) os = "Linux";
+            if (userAgent.indexOf("Android") != -1) os = "Android";
+            if (userAgent.indexOf("like Mac") != -1) os = "iOS";
+
+            document.getElementById('os-info').textContent = os;
+            document.getElementById('platform-info').textContent = navigator.platform;
+
+            // Network
+            const isOnline = navigator.onLine;
+            const netStatusEl = document.getElementById('network-status');
+            const netTypeEl = document.getElementById('network-type');
+            
+            netStatusEl.textContent = isOnline ? "Online" : "Offline";
+            netStatusEl.className = `text-lg font-bold mt-1 ${isOnline ? 'text-green-600' : 'text-red-600'}`;
+            
+            if (navigator.connection) {
+                netTypeEl.textContent = navigator.connection.effectiveType ? `${navigator.connection.effectiveType.toUpperCase()} Connection` : 'Details unavailable';
+            }
+        }
+
+        function copyInfo() {
+            const data = {
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                timestamp: new Date().toISOString(),
+                resolution: `${window.innerWidth}x${window.innerHeight}`,
+                locale: navigator.language,
+                userAgent: navigator.userAgent
+            };
+
+            const text = JSON.stringify(data, null, 2);
+            
+            // Clipboard API might be restricted in some iframe contexts, so we try-catch
+            try {
+                // Fallback for older browsers or strict iframe contexts
+                const textArea = document.createElement("textarea");
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showFeedback();
+            } catch (err) {
+                console.error('Failed to copy: ', err);
+                alert("Could not auto-copy. Here is the data:\n" + text);
+            }
+        }
+
+        function showFeedback() {
+            const feedback = document.getElementById('copy-feedback');
+            feedback.style.opacity = '1';
+            setTimeout(() => {
+                feedback.style.opacity = '0';
+            }, 2000);
+        }
+
+        // Events
+        window.onload = () => {
+            getBrowserInfo();
+            updateTime();
+            setInterval(updateTime, 1000);
+        };
+
+        window.onresize = () => {
+            document.getElementById('screen-info').textContent = `${window.innerWidth} x ${window.innerHeight}`;
+        };
+        
+        window.addEventListener('online', getBrowserInfo);
+        window.addEventListener('offline', getBrowserInfo);
+
+    </script>
+</body>
+</html>
